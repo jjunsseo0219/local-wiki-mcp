@@ -1,0 +1,16 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Local user data, vector caches & logs
+*.db*
+*.npy
+chunks_cache_meta.json
+*.log
+notes/*
+!notes/.gitkeep
+
+# Node dependencies (dist/wiki_app.html is prebuilt)
+wiki_app/node_modules/

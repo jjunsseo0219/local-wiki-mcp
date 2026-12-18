@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "local-wiki": {
+      "command": "/path/to/local-wiki-mcp/.venv/Scripts/python.exe",
+      "args": [
+        "/path/to/local-wiki-mcp/mcp_server.py"
+      ],
+      "env": {
+        "NOTES_DIR": "/path/to/your/obsidian-vault",
+        "LOCAL_EMBEDDING_MODEL": "google/embeddinggemma-2",
+        "EMBEDDING_DEVICE": "cpu"
+      }
+    }
+  }
+}

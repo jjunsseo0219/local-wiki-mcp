@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Local Wiki Explorer</title>
+  <style>
+    :root {
+      --bg-1: var(--color-background-primary, #ffffff);
+      --bg-2: var(--color-background-secondary, #f5f6f8);
+      --bg-3: var(--color-background-tertiary, #eceef2);
+      --bg-info: var(--color-background-info, #eaf2ff);
+      --bg-success: var(--color-background-success, #e8f7ee);
+      --bg-warn: var(--color-background-warning, #fff6e0);
+      --bg-danger: var(--color-background-danger, #fdeaea);
+      --txt-1: var(--color-text-primary, #1b1d22);
+      --txt-2: var(--color-text-secondary, #525866);
+      --txt-3: var(--color-text-tertiary, #848b99);
+      --txt-info: var(--color-text-info, #1b5fd9);
+      --txt-success: var(--color-text-success, #16794c);
+      --txt-warn: var(--color-text-warning, #9a6700);
+      --txt-danger: var(--color-text-danger, #c62828);
+      --bd-1: var(--color-border-primary, #d8dce3);
+      --bd-2: var(--color-border-secondary, #e7eaef);
+      --ring: var(--color-ring-primary, #3b82f6);
+      --accent: #4f7cff;
+      --accent-soft: rgba(79, 124, 255, 0.14);
+      --font-ui: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif);
+      --font-code: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+    }
+
+    [data-theme="dark"] {
+      --bg-1: var(--color-background-primary, #13151a);
+      --bg-2: var(--color-background-secondary, #1b1e25);
+      --bg-3: var(--color-background-tertiary, #242833);
+      --bg-info: var(--color-background-info, rgba(59, 130, 246, 0.14));
+      --bg-success: var(--color-background-success, rgba(34, 197, 94, 0.14));
+      --bg-warn: var(--color-background-warning, rgba(245, 158, 11, 0.14));
+      --bg-danger: var(--color-background-danger, rgba(239, 68, 68, 0.14));
+      --txt-1: var(--color-text-primary, #eef1f6);
+      --txt-2: var(--color-text-secondary, #a8b0bf);
+      --txt-3: var(--color-text-tertiary, #747d8c);
+      --txt-info: var(--color-text-info, #7db3ff);
+      --txt-success: var(--color-text-success, #6ee7a8);
+      --txt-warn: var(--color-text-warning, #fbbf24);
+      --txt-danger: var(--color-text-danger, #fca5a5);
+      --bd-1: var(--color-border-primary, #2e3340);
+      --bd-2: var(--color-border-secondary, #252a35);
+      --ring: var(--color-ring-primary, #60a5fa);
+      --accent: #7aa2ff;
+      --accent-soft: rgba(122, 162, 255, 0.16);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      background: var(--bg-1);
+      color: var(--txt-1);
+      font-family: var(--font-ui);
+      font-size: 13.5px;
+      line-height: 1.55;
+      overflow: hidden;
+    }
+
+    button, input {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    /* Top Bar - Compact */
+    .topbar {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 6px 10px;
+      background: var(--bg-2);
+      border-bottom: 1px solid var(--bd-1);
+      flex-shrink: 0;
+    }
+
+    .topbar-main {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 600;
+      background: var(--bg-3);
+      color: var(--txt-2);
+      border: 1px solid var(--bd-1);
+      white-space: nowrap;
+    }
+
+    .badge.accent {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: transparent;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--bd-1);
+      background: var(--bg-1);
+      color: var(--txt-1);
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .btn.icon-only {
+      padding: 4px 7px;
+      min-width: 26px;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-3);
+      border-color: var(--ring);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .btn.primary:hover:not(:disabled) {
+      filter: brightness(1.08);
+      border-color: transparent;
+    }
+
+    .btn.active {
+      background: var(--bg-success);
+      color: var(--txt-success);
+      border-color: var(--txt-success);
+    }
+
+    /* Search Bar */
+    .search-wrap {
+      display: flex;
+      flex: 1 1 220px;
+      min-width: 180px;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .search-input-box {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 4px 26px 4px 9px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--bd-1);
+      background: var(--bg-1);
+      color: var(--txt-1);
+      outline: none;
+      font-size: 12.5px;
+    }
+
+    .search-input:focus {
+      border-color: var(--ring);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 6px;
+      background: transparent;
+      border: none;
+      color: var(--txt-3);
+      cursor: pointer;
+      padding: 2px 5px;
+      font-size: 13px;
+      display: none;
+    }
+
+    .search-clear.visible {
+      display: inline-block;
+    }
+
+    /* Category Pills */
+    .categories {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      padding-bottom: 1px;
+      scrollbar-width: thin;
+    }
+
+    .cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--bd-1);
+      background: var(--bg-1);
+      color: var(--txt-2);
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+
+    .cat-pill:hover {
+      background: var(--bg-3);
+      color: var(--txt-1);
+    }
+
+    .cat-pill.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .cat-count {
+      font-size: 11px;
+      opacity: 0.78;
+    }
+
+    /* Workspace Split */
+    .main-grid {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .list-pane {
+      width: 340px;
+      max-width: 42%;
+      border-right: 1px solid var(--bd-1);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: var(--bg-1);
+    }
+
+    .list-status {
+      padding: 6px 12px;
+      font-size: 11.5px;
+      color: var(--txt-3);
+      background: var(--bg-2);
+      border-bottom: 1px solid var(--bd-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .note-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .note-card {
+      text-align: left;
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--bd-2);
+      background: var(--bg-2);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .note-card:hover {
+      border-color: var(--ring);
+      background: var(--bg-3);
+    }
+
+    .note-card.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .note-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .note-title {
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--txt-1);
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
+    .note-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--txt-3);
+    }
+
+    .note-snippet {
+      font-size: 12px;
+      color: var(--txt-2);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .tag-chip {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--bg-3);
+      color: var(--txt-2);
+      font-size: 11px;
+    }
+
+    /* Reader Pane */
+    .reader-pane {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      background: var(--bg-1);
+    }
+
+    .reader-header {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--bd-1);
+      background: var(--bg-2);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* In-Note Find Bar (Ctrl+F) */
+    .find-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      background: var(--bg-3);
+      border-bottom: 1px solid var(--bd-1);
+      flex-shrink: 0;
+    }
+
+    .find-input {
+      flex: 1;
+      min-width: 120px;
+      padding: 4px 9px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--bd-1);
+      background: var(--bg-1);
+      color: var(--txt-1);
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    .find-input:focus {
+      border-color: var(--ring);
+    }
+
+    .find-count {
+      font-size: 11.5px;
+      color: var(--txt-2);
+      min-width: 44px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    mark.find-hit {
+      background: rgba(250, 204, 21, 0.38);
+      color: inherit;
+      border-radius: 2px;
+      padding: 0 1px;
+    }
+
+    mark.find-hit.current {
+      background: #f59e0b;
+      color: #111827;
+      box-shadow: 0 0 0 1px #d97706;
+    }
+
+    [data-theme="dark"] mark.find-hit {
+      background: rgba(250, 204, 21, 0.28);
+    }
+
+    [data-theme="dark"] mark.find-hit.current {
+      background: #fbbf24;
+      color: #111827;
+    }
+
+    .reader-title-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .back-btn {
+      display: none;
+      flex-shrink: 0;
+    }
+
+    .reader-title {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--txt-1);
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
+    .reader-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .reader-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 18px 28px;
+    }
+
+    .empty-state {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: var(--txt-3);
+      padding: 24px;
+      gap: 8px;
+    }
+
+    /* Markdown Content Styles */
+    .md-content h1, .md-content h2, .md-content h3, .md-content h4 {
+      margin: 1.1em 0 0.45em;
+      line-height: 1.35;
+      color: var(--txt-1);
+    }
+    .md-content h1 { font-size: 1.35em; border-bottom: 1px solid var(--bd-1); padding-bottom: 4px; }
+    .md-content h2 { font-size: 1.18em; border-bottom: 1px solid var(--bd-2); padding-bottom: 3px; }
+    .md-content h3 { font-size: 1.05em; }
+    .md-content p { margin: 0.55em 0; }
+    .md-content ul, .md-content ol { margin: 0.5em 0 0.6em 1.4em; }
+    .md-content li { margin: 0.25em 0; }
+    .md-content hr { border: none; border-top: 1px solid var(--bd-1); margin: 1.2em 0; }
+    .md-content a { color: var(--accent); text-decoration: none; }
+    .md-content a:hover { text-decoration: underline; }
+    .md-content code {
+      font-family: var(--font-code);
+      font-size: 0.9em;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--bg-3);
+    }
+    .md-content pre {
+      margin: 0.7em 0;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-2);
+      border: 1px solid var(--bd-1);
+      overflow-x: auto;
+    }
+    .md-content pre code {
+      background: transparent;
+      padding: 0;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .md-content blockquote {
+      margin: 0.7em 0;
+      padding: 6px 12px;
+      border-left: 3px solid var(--bd-1);
+      background: var(--bg-2);
+      color: var(--txt-2);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    }
+    .callout {
+      margin: 0.8em 0;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border-left: 3px solid var(--accent);
+      background: var(--bg-info);
+    }
+    .callout-warn { border-left-color: var(--txt-warn); background: var(--bg-warn); }
+    .callout-danger { border-left-color: var(--txt-danger); background: var(--bg-danger); }
+    .callout-success { border-left-color: var(--txt-success); background: var(--bg-success); }
+    .callout-title {
+      font-weight: 700;
+      font-size: 12.5px;
+      margin-bottom: 4px;
+    }
+    .md-content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.8em 0;
+      font-size: 12.5px;
+      display: block;
+      overflow-x: auto;
+    }
+    .md-content th, .md-content td {
+      border: 1px solid var(--bd-1);
+      padding: 6px 9px;
+      text-align: left;
+    }
+    .md-content th {
+      background: var(--bg-2);
+      font-weight: 600;
+    }
+    .wikilink-btn {
+      display: inline-flex;
+      align-items: center;
+      padding: 0 5px;
+      margin: 0 1px;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .wikilink-btn:hover {
+      border-color: var(--accent);
+    }
+
+    /* Footer & Toast */
+    .statusbar {
+      padding: 5px 12px;
+      background: var(--bg-2);
+      border-top: 1px solid var(--bd-1);
+      font-size: 11.5px;
+      color: var(--txt-3);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 36px;
+      right: 14px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--txt-1);
+      color: var(--bg-1);
+      font-size: 12px;
+      font-weight: 500;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(6px);
+      transition: opacity 0.16s ease, transform 0.16s ease;
+      z-index: 50;
+      max-width: 80vw;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive Side Pane Mode (< 840px) */
+    @media (max-width: 839px) {
+      .list-pane {
+        width: 100%;
+        max-width: 100%;
+        border-right: none;
+      }
+      .reader-pane {
+        display: none;
+        width: 100%;
+      }
+      .main-grid.mobile-reader .list-pane {
+        display: none;
+      }
+      .main-grid.mobile-reader .reader-pane {
+        display: flex;
+      }
+      .back-btn {
+        display: inline-flex;
+      }
+      .app-shell.reading-mode .topbar {
+        display: none;
+      }
+      #toggle-topbar-btn {
+        display: none;
+      }
+    }
+
+    .app-shell.topbar-collapsed .topbar {
+      display: none;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="app-shell" class="app-shell">
+    <header class="topbar">
+      <div class="topbar-main">
+        <div class="brand">
+          <span>📚 Wiki</span>
+          <span id="total-badge" class="badge">0</span>
+          <span id="mode-badge" class="badge accent hidden">AI</span>
+        </div>
+
+        <div class="search-wrap">
+          <div class="search-input-box">
+            <input id="search-input" class="search-input" type="text" placeholder="필터 · Enter로 AI 검색..." />
+            <button id="search-clear" class="search-clear" title="검색 초기화">✕</button>
+          </div>
+          <button id="ai-search-btn" class="btn primary">AI 검색</button>
+        </div>
+
+        <div class="topbar-actions">
+          <button id="refresh-btn" class="btn icon-only" title="노트 목록 새로고침">↻</button>
+          <button id="sync-btn" class="btn" title="EmbeddingGemma 2 임베딩 동기화">🔄 동기화</button>
+        </div>
+      </div>
+
+      <div id="categories" class="categories"></div>
+    </header>
+
+    <main id="main-grid" class="main-grid">
+      <section class="list-pane">
+        <div class="list-status">
+          <span id="list-summary">불러오는 중...</span>
+          <span id="view-surface-label"></span>
+        </div>
+        <div id="note-list" class="note-list"></div>
+      </section>
+
+      <section class="reader-pane">
+        <div id="reader-empty" class="empty-state">
+          <div style="font-size: 28px;">📖</div>
+          <div style="font-weight: 600; color: var(--txt-2);">읽을 위키 노트를 선택하세요</div>
+          <div style="font-size: 12px;">좌측 목록이나 AI 검색 결과에서 노트를 클릭하면 여기에 바로 렌더링됩니다.</div>
+        </div>
+
+        <div id="reader-active" class="hidden" style="display: flex; flex-direction: column; height: 100%; min-height: 0;">
+          <div class="reader-header">
+            <div class="reader-title-row">
+              <button id="back-btn" class="btn back-btn">← 목록</button>
+              <div style="min-width: 0; flex: 1;">
+                <div id="reader-title" class="reader-title"></div>
+                <div id="reader-meta" class="note-meta" style="margin-top: 4px;"></div>
+              </div>
+            </div>
+            <div class="reader-actions">
+              <button id="find-toggle-btn" class="btn" title="문서 내 키워드 찾기 (Ctrl+F)">🔍 본문 찾기</button>
+              <button id="toggle-topbar-btn" class="btn" title="상단 검색/카테고리 바 접기/펼치기">▲ 상단 숨기기</button>
+              <button id="ctx-btn" class="btn hidden" title="다음 채팅 질문에 이 노트를 컨텍스트 알약으로 첨부">📎 컨텍스트 첨부</button>
+              <button id="spar-btn" class="btn hidden" title="이 노트를 바탕으로 전 범위 스파링 시작">🔥 스파링 시작</button>
+              <button id="ask-btn" class="btn hidden" title="이 노트의 핵심 요약과 연결 아이디어 질문">📝 요약/연결 질문</button>
+              <button id="copy-link-btn" class="btn" title="[[위키링크]] 복사">📋 링크 복사</button>
+            </div>
+          </div>
+          <div id="find-bar" class="find-bar hidden">
+            <input id="find-input" class="find-input" type="text" placeholder="문서 내 키워드 검색 (Enter: 다음, Shift+Enter: 이전, Esc: 닫기)..." />
+            <span id="find-count" class="find-count">0 / 0</span>
+            <button id="find-prev-btn" class="btn icon-only" title="이전 찾기 (Shift+Enter)">▲</button>
+            <button id="find-next-btn" class="btn icon-only" title="다음 찾기 (Enter)">▼</button>
+            <button id="find-close-btn" class="btn icon-only" title="닫기 (Esc)">✕</button>
+          </div>
+          <div id="reader-body" class="reader-body md-content"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="statusbar">
+      <span id="sync-status-text">색인 상태 확인 중...</span>
+      <span id="last-backup-text"></span>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    /*__APP_BUNDLE__*/
+  </script>
+</body>
+</html>
