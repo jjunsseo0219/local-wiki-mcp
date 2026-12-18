@@ -16,7 +16,7 @@ DEFAULT_WIKI_DIR = os.environ.get(
     os.path.join(os.path.dirname(os.path.abspath(__file__)), "notes"),
 )
 DEFAULT_DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "queue.db")
-CANONICAL_CATEGORIES = ("내신", "수행평가", "학생자치", "프로젝트", "인사이트")
+CANONICAL_CATEGORIES = ("프로젝트", "학습", "리서치", "인사이트", "기록")
 SKIP_DIRS = {
     ".obsidian",
     ".archive",

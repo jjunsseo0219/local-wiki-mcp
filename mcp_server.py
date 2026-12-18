@@ -37,7 +37,7 @@ WIKI_SKIP_DIRS = {
     "__pycache__",
     "대화기록",
 }
-KNOWN_CATEGORIES = ("내신", "수행평가", "학생자치", "프로젝트", "인사이트")
+KNOWN_CATEGORIES = ("프로젝트", "학습", "리서치", "인사이트", "기록")
 SENSITIVE_NAME_KEYWORDS = ("2fa", "비밀번호", "password", "secret", "credential", "백업_코드")
 
 # Initialize MCP Server
@@ -94,7 +94,7 @@ def _extract_matched_section(filepath: str, section_title: str, max_chars: int =
 def search_wiki(query: str, top_k: int = 5, category: str = "", use_graph: bool = True, compact: bool = False) -> str:
     """
     Search the user's local Obsidian LLM Wiki using v4.0 Graph-Aware Hybrid RRF (BM25F + EmbeddingGemma 2 + 1~2 Hop Graph PPR).
-    Optionally filter by category (내신, 수행평가, 학생자치, 프로젝트, 인사이트), toggle graph ranking, or set compact=True for lightweight metadata-only output.
+    Optionally filter by category (프로젝트, 학습, 리서치, 인사이트, 기록), toggle graph ranking, or set compact=True for lightweight metadata-only output.
     """
     try:
         results = rag_engine.hybrid_search_notes(
@@ -253,11 +253,11 @@ def upsert_wiki_note(title: str, content: str, summary: str = "", category: str 
     - Set overwrite=False when appending a short incremental snippet/note to an existing master document.
     - Leave overwrite=None (default) to auto-detect (full structured documents with > [!ABSTRACT] or multiple ## sections replace the old body; short notes append).
     Categories:
-    - 내신 / 학습 (시험지 분석, 개념 정리, 요약 노트)
-    - 과제 / 보고서 (탐구 보고서, 발표 계획서, 소논문)
-    - 활동 / 운영 (동아리, 회의록, 회칙, 예산, 일정)
-    - 프로젝트 (AI, LLM, RAG, 아두이노, 게임 기획, 개발)
-    - 인사이트 (언어학, 건축, 교양, 독서, 리포트, 아이디어)
+    - 프로젝트 (개발, 코딩, AI, 앱, 설계, 기획, 구현)
+    - 학습 (공부, 강의, 개념 정리, 튜토리얼, 시험)
+    - 리서치 (논문, 아티클, 독서, 조사, 비교 리포트)
+    - 인사이트 (아이디어, 영감, 에세이, 생각, 트렌드)
+    - 기록 (일지, 회의록, 회고, 계획, 일정)
     """
     try:
         tags = tags or []

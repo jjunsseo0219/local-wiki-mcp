@@ -60,7 +60,7 @@ interface BrowsePayload {
   selected_note?: NoteDetail | null;
 }
 
-const ORDERED_CATEGORIES = ['전체', '내신', '수행평가', '학생자치', '프로젝트', '인사이트', '기타'];
+const ORDERED_CATEGORIES = ['전체', '프로젝트', '학습', '리서치', '인사이트', '기록', '기타'];
 
 const state = {
   mode: 'browse' as 'browse' | 'search',
